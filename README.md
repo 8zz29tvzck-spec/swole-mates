@@ -4,7 +4,8 @@ A private, phone-first gym tracker. Scan a machine or pick an exercise, learn ho
 
 - 93 Hammer Strength machines plus dumbbell, barbell, bodyweight and other exercises, with technique, animated demos and sore-joint tips
 - "Which machine are you on?" finder that understands everyday names
-- Season mode, honours and personal bests that never reward training through pain
+- Season mode, honours, goals and a team sheet of your machines. Stopping when it hurts earns an honour; nothing rewards training through pain
+- "Pick for me" builds a session from least-trained muscles, around sore joints
 - Daily joint check-in that adjusts the day's targets, plus a joint history and a report for a physio
 - Grip guide with a muscle map for each hand position, and a record of how each grip has felt
 - Comeback mode, warm-up list, rep pacer, plate loading, rest timer, progress and backups
