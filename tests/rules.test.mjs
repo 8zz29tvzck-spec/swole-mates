@@ -52,13 +52,17 @@ test('assisted machines go up by removing help', () => {
   const a = go([day('2026-12-24', 40, [12, 12, 12])], {}, { type: 'assist', step: 5, start: 0 });
   assert.deepEqual([a.dir, a.kg], ['up', 35]);
 });
-test('no single jump is over 10% unless extra reps were earned first', () => {
-  for (let kg = 5; kg <= 150; kg += 2.5) {
-    const a = go([day('2026-12-24', kg, [12, 12, 12])], {}, { start: 0 });
+test('dumbbells never jump more than 10% unless extra reps were earned first', () => {
+  for (let kg = 5; kg <= 60; kg += 2.5) {
+    const a = go([day('2026-12-24', kg, [12, 12, 12])], {}, { type: 'dumbbell', start: 0 });
     if (a.dir === 'up') assert.ok((a.kg - kg) / kg <= 0.1001, `${kg} to ${a.kg}`);
   }
 });
 test('plates add up on each side', () => {
   const { out, left } = platesFor(62.5, 2, [25, 20, 15, 10, 5, 2.5, 1.25]);
   assert.equal(left, 0); assert.equal(out.reduce((a, b) => a + b, 0), 31.25);
+});
+test('1.25 kg a side is taken without extra reps, even on a light machine', () => {
+  const a = go([day('2026-12-24', 10, [12, 12, 12])]);
+  assert.deepEqual([a.dir, a.kg], ['up', 12.5]);
 });
