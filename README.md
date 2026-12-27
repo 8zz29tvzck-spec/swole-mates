@@ -1,0 +1,20 @@
+# Swole mates
+
+A private, phone-first gym tracker. Scan a machine or pick an exercise, learn how to use it, log sets, and get told when to go heavier and by how much.
+
+- 39 machine, dumbbell, barbell and bodyweight exercises with technique and sore-joint tips
+- Grip guide with a muscle map for each hand position
+- Plate loading, warm-ups, rest timer, progress and backups
+- Works offline. No server and no tracking: training data stays on the device
+
+## Put it on an iPhone
+1. In this repository, open Settings, then Pages. Set Source to "Deploy from a branch", choose `main` and `/ (root)`, then Save.
+2. Open the address it gives you in Safari, tap Share, then Add to Home Screen.
+3. Open it from the icon before logging anything. The icon has its own storage, separate from Safari.
+
+On GitHub's free plan, Pages needs the repository to be public. The code contains no personal data.
+
+## Files
+`index.html` is the whole app. `sw.js` makes it work offline, and `manifest.webmanifest` and the icons are for the Home Screen. Fonts are Barlow and Barlow Condensed (SIL Open Font License, see `fonts/LICENSE.txt`).
+
+General training guidance, not medical advice.
