@@ -2,7 +2,7 @@
 
 A private, phone-first gym tracker. Scan a machine or pick an exercise, learn how to use it, log sets, and get told when to go heavier and by how much.
 
-- 90 Hammer Strength machines plus dumbbell, barbell, bodyweight and other exercises, with technique, animated demos and sore-joint tips
+- 93 Hammer Strength machines plus dumbbell, barbell, bodyweight and other exercises, with technique, animated demos and sore-joint tips
 - "Which machine are you on?" finder that understands everyday names
 - Season mode, honours and personal bests that never reward training through pain
 - Daily joint check-in that adjusts the day's targets, plus a joint history and a report for a physio
@@ -18,7 +18,7 @@ A private, phone-first gym tracker. Scan a machine or pick an exercise, learn ho
 On GitHub's free plan, Pages needs the repository to be public. The code contains no personal data.
 
 ## Files
-`index.html` is the whole app. `sw.js` makes it work offline, and `manifest.webmanifest` and the icons are for the Home Screen. Fonts are Barlow and Barlow Condensed (SIL Open Font License, see `fonts/LICENSE.txt`).
+`index.html` is the whole app. `node --test` checks the coaching rules. `sw.js` makes it work offline, and `manifest.webmanifest` and the icons are for the Home Screen. Fonts are Barlow and Barlow Condensed (SIL Open Font License, see `fonts/LICENSE.txt`).
 
 Machine names come from the public Hammer Strength catalogue. The technique notes are general coaching, not the maker's instructions, so follow the placard on the machine if it differs. This project isn't affiliated with Life Fitness or Hammer Strength.
 
