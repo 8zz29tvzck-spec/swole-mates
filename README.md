@@ -2,9 +2,10 @@
 
 A private, phone-first gym tracker. Scan a machine or pick an exercise, learn how to use it, log sets, and get told when to go heavier and by how much.
 
-- 39 machine, dumbbell, barbell and bodyweight exercises with technique and sore-joint tips
-- Grip guide with a muscle map for each hand position
-- Plate loading, warm-ups, rest timer, progress and backups
+- 39 machine, dumbbell, barbell and bodyweight exercises, with animated demos and sore-joint tips
+- Daily joint check-in that adjusts the day's targets, plus a joint history and a report for a physio
+- Grip guide with a muscle map for each hand position, and a record of how each grip has felt
+- Comeback mode, warm-up list, rep pacer, plate loading, rest timer, progress and backups
 - Works offline. No server and no tracking: training data stays on the device
 
 ## Put it on an iPhone
