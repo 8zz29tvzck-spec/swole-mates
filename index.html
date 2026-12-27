@@ -41,7 +41,7 @@ main{max-width:760px;margin:auto;scroll-margin:0;padding:max(18px,env(safe-area-
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
 .card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;padding:0;overflow:hidden;background:var(--up);border-radius:12px}
 .pic{height:112px;flex:none;background:#292c2c center/cover;display:grid;place-items:center;position:relative}
-.pic svg{height:78px;max-width:90%}
+.pic svg{height:104px;max-width:94%}
 .card .in{padding:10px 12px 13px;font-weight:400}.card h3{overflow-wrap:anywhere}
 .tag{position:absolute;left:8px;bottom:8px;background:var(--ink);color:#141515;border-radius:5px;padding:1px 8px;font-size:14px;font-weight:600}.tag.up{background:var(--grn);color:#07150b}.tag.stop{background:var(--yel);color:#1c1500}
 .bars div{display:grid;grid-template-columns:84px 1fr 30px;gap:10px;align-items:center;height:28px;font-size:15px}.bars i{display:block;height:12px;background:var(--blue);border-radius:2px;min-width:2px}.bars b{text-align:right}
@@ -125,9 +125,10 @@ function advise(m,hist,limits,today){
   if(lim.rest.length)return{dir:'stop',kg:null,reps:m.repMin,msg:lim.rest.some(j=>limits[j]==='rest')?`Skip this one for now. It loads your ${names(lim.rest)}, which you've set to rest until it's been checked.`:`Give this a miss today. You said your ${names(lim.rest)} is sore, and this loads it.`};
   const h=hist.filter(s=>work(s).length);
   if(!h.length)return{dir:'start',kg:null,reps:m.repMax,msg:`First time. Start very light and add a little each set until ${m.repMax} reps feels like you could do 3 or 4 more. That's your starting weight.`};
-  const last=h[h.length-1],top=topKg(m,last),sets=atTop(m,last),gap=dayNo(today)-dayNo(last.day),pain=worst(last);
+  const last=h[h.length-1],top=topKg(m,last),sets=atTop(m,last),gap=Math.min(dayNo(today)-dayNo(last.day),m.fresh??1e9),pain=worst(last);
   const floor=m.type==='barbell'?Math.min(top,barKg(m)):0;
-  const near=f=>r2(Math.round(top*f/st)*st),ease=(f,safe)=>A?r2(top+Math.max(st,roundStep(top*(1-f),st))):Math.max(floor,Math.min(safe?roundStep(top*f,st):near(f),roundStep(Math.max(0,top-st),st)));
+  /* step down from the weight you actually used, at least one step */
+  const ease=(f,safe)=>A?r2(top+Math.max(st,roundStep(top*(1-f),st))):Math.max(floor,r2(top-Math.max(1,(safe?Math.ceil:Math.round)(top*(1-f)/st-1e-9))*st));
   if(pain===2)return{dir:'down',kg:ease(.8,true),reps:m.repMin,msg:'You marked sharp pain last time. If it still hurts, leave this machine alone. If it has settled, restart lighter and stop at any pain.'};
   if(gap>=28)return{dir:'down',kg:ease(.8),reps:m.repMin,msg:`It's been ${gap} days. Ease back in about 20% lighter; it comes back quickly.`};
   if(gap>=14)return{dir:'down',kg:ease(.9),reps:m.repMin,msg:`It's been ${gap} days, so start about 10% lighter today.`};
@@ -572,12 +573,14 @@ const grips=m=>{const f=GRIP[m.fam];if(!f)return[];const g=f.grips.filter(x=>m.g
 const curGrip=m=>{const g=grips(m);if(!g.length)return'';const l=logsOf(m.id).at(-1),w=S.draft[m.id]?.grip??(l?l.sets.at(-1).grip||firstGrip(m):prof().limits.shoulder&&g.some(x=>x.id==='neutral')?'neutral':firstGrip(m));return(g.find(x=>x.id===w)||g[0]).id};
 const firstGrip=m=>{const g=grips(m);return(g.find(x=>x.id==='mid')||g[0])?.id};
 const gripName=(m,id)=>GRIP[m.fam]?.grips.find(x=>x.id===id)?.name||'';
-const adv=m=>easeToday(m,adviseGrip(m,before(m.id),limNow(),today(),curGrip(m),firstGrip(m)),feel());
-const nextAdv=m=>adviseGrip(m,logsOf(m.id),prof().limits,today(),curGrip(m),firstGrip(m));
+const fresh=m=>{const t=today();let d='';for(const k in ix().by)if(D.machines[k]?.group===m.group)for(const l of ix().by[k])if(l.day!==t&&l.day>d&&work(l).length)d=l.day;return d?dayNo(t)-dayNo(d):1e9};
+const adv=m0=>{const m={...m0,fresh:fresh(m0)};return advNow(m)};
+const advNow=m=>easeToday(m,adviseGrip(m,before(m.id),limNow(),today(),curGrip(m),firstGrip(m)),feel());
+const nextAdv=m=>adviseGrip({...m,fresh:0},logsOf(m.id),prof().limits,today(),curGrip(m),firstGrip(m));
 const musOf=(m,g)=>GRIP[m.fam]?.grips.find(x=>x.id===(g||firstGrip(m)))?.mus||(Object.keys(m.map).length?m.map:GMAP[m.group]);
 const SOLO=!!window.SOLO,purl=id=>SOLO?PHOTO[id]||'':'/_blob/'+id;
 const orm=(m,x)=>(x.kg+(m.type==='barbell'?0:m.start||0))*(1+x.reps/30);
-const name=m=>m.nick||m.name;
+const name=m=>m.nick||short(m.name);
 
 /* ---------- pieces ---------- */
 const plateSvg=(ps,tight)=>{let x=70;const H={25:104,20:104,15:88,10:74,5:56,2.5:44,1.25:34},W={25:24,20:21,15:18,10:16,5:13,2.5:11,1.25:9};
@@ -623,7 +626,7 @@ const kgText=(m,a)=>a.kg==null?(a.dir==='stop'?'On hold':'Find your weight'):`${
 const V={
 train(){
   const ms=machines(),f=S.filter;
-  if(!ms.length)return`${install()}<h1>Meet your first machine</h1><p class="dim" style="margin:8px 0 0">Tell me what you’re on. You’ll get the technique and a card that tracks every set.</p>${plateSvg([25,20,15,10,5,2.5])}<label for="which" class="which">Which machine are you on?<input id="which" type="search" enterkeyhint="go" autocomplete="off" placeholder="Low row, leg curl, dumbbell press…" value="${esc(S.which)}"></label><div id="wres">${whichHtml()}</div><button class="go" data-a="nav" data-v="add">Browse all exercises</button>
+  if(!ms.length)return`${install()}<h1>Meet your first machine</h1><p class="dim" style="margin:8px 0 0">Tell me what you’re on. You’ll get the technique and a card that tracks every set.</p>${plateSvg([25,20,15,10,5,2.5])}<label for="which" class="which">Which machine are you on?<input id="which" type="search" enterkeyhint="go" autocomplete="off" placeholder="Low row, leg curl, dumbbell press…" value="${esc(S.which)}"></label><div id="wres">${whichHtml()}</div><button class="go" data-a="nav" data-v="pickfor">Pick a first session for me</button><button data-a="nav" data-v="add" style="width:100%;margin-top:10px">Browse all exercises</button>${checkin()?'<div style="height:16px"></div>'+checkin():''}
   ${D.profile?'':`<div class="note" style="margin-top:14px"><b>Anything sore?</b> Set it first, so the app can hold back the right exercises.<div class="row wrap" style="margin-top:8px"><button data-a="nav" data-v="you">Set my joints</button></div></div>`}
   ${SOLO?restoreBtn('Moving from the Claude version? Restore your backup'):''}
   <h2>Grip guide</h2><p class="dim">See how hand position changes the muscles worked.</p><button data-a="nav" data-v="guide">Open the guide</button>`;
@@ -638,7 +641,7 @@ train(){
   ${!ts&&stats().days.length?'<button class="txt" data-a="flat" style="margin:-6px 0 8px">Not feeling it today?</button>':''}
   ${nudge()}${rampWk()?`<p class="sm dim">Comeback week ${rampWk()} of 2: two sets each, stopping with 3 reps left.</p>`:''}
   <div class="scroll">${['All',...GROUPS.filter(g=>ms.some(m=>m.group===g))].map(g=>chip('filter',g,f===g,g)).join('')}</div>
-  <div class="cards">${list.map(m=>{const t=todayLog(m.id),a=hold.get(m.id);return`<button class="card" data-n="${esc((m.name+' '+m.nick+' '+m.muscles).toLowerCase())}" data-a="open" data-v="${m.id}"><div class="pic" ${pic(m)}>${m.photo?'':icon(m.type)}<span class="tag ${t?'':a.dir==='up'?'up':a.dir==='stop'?'stop':''}">${t?`${work(t).length} of ${m.sets} sets`:a.dir==='up'?`Go up ${a.inc} kg`:a.dir==='stop'?'On hold':a.dir==='start'?'New':a.dir==='down'?'Go lighter':a.reps>=m.repMax?'Same again':'Add reps'}</span></div><div class="in"><h3>${esc(name(m))}</h3><div class="sm dim">${esc(m.nick?short(m.name):m.muscles)}</div><div style="font-weight:600;margin-top:5px">${kgText(m,a)}</div></div></button>`}).join('')}</div>
+  <div class="cards">${list.map(m=>{const t=todayLog(m.id),a=hold.get(m.id);return`<button class="card" data-n="${esc((m.name+' '+m.nick+' '+m.muscles).toLowerCase())}" data-a="open" data-v="${m.id}"><div class="pic" ${pic(m)}>${m.photo?'':(k=>k?`<svg viewBox="0 -12 200 162" aria-hidden="true">${mvDraw(k,MV[k].front?.8:.15)}</svg>`:icon(m.type))(mvOf(m))}<span class="tag ${t?'':a.dir==='up'?'up':a.dir==='stop'?'stop':''}">${t?`${work(t).length} of ${m.sets} sets`:a.dir==='up'?`Go up ${a.inc} kg`:a.dir==='stop'?'On hold':a.dir==='start'?'New':a.dir==='down'?'Go lighter':a.reps>=m.repMax?'Same again':'Add reps'}</span></div><div class="in"><h3>${esc(name(m))}</h3><div class="sm dim">${esc(m.nick?short(m.name):m.muscles)}</div><div style="font-weight:600;margin-top:5px">${kgText(m,a)}</div></div></button>`}).join('')}</div>
   <h2>Last 7 days</h2>${bodySvg(weekMap())}<p class="sm dim" style="text-align:center">Brighter means more sets. Full colour is 10 or more.</p>${muscleBars()}${gapLine(ms)}
   <button class="li" data-a="nav" data-v="guide" style="margin-top:20px"><span>Grip guide<br><small>How hand position changes the muscles worked</small></span></button>`},
 machine(){
@@ -730,7 +733,7 @@ you(){
   <h2>Plates at your gym</h2><div class="row wrap">${ALLP.map(x=>chip('plate',x,p.plates.includes(x),x+' kg')).join('')}</div>
   <h2>Backup</h2><p class="dim">${SOLO?'Your training lives only on this phone. Save a backup now and then.':'Save a file with your exercises, photos, history and joint settings. Use it to move to the Home Screen version.'}</p><div class="row wrap">${SOLO||saver?'<button data-a="backup">Save backup</button>':''}${restoreBtn('Restore backup')}</div>
   ${SOLO&&getKey()?`<h2>Saved API key</h2><p class="dim">Optional. Uses your own API key from <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>, billed separately from your normal Claude use. Some plans include monthly API credits you can claim there. It’s stored only on this phone and left out of backups. Your other apps on the same github.io address could read it, so use a key with a low spending limit.</p>${getKey()?'<button data-a="delkey">Remove saved key</button>':'<label>API key<input id="apikey" type="password" autocomplete="off"></label><button data-a="savekey">Save key</button>'}`:''}
-  <h2>How the coaching works</h2><ul><li>Stay at a weight until every set reaches the top of your rep range with a rep to spare. The last set can be all-out.</li><li>If every set leaves 4 or more in the tank, you go up straight away, unless a joint is on “Go easy”.</li><li>Then add about 5%, or the smallest jump the machine allows. Published guidance from the American College of Sports Medicine is 2 to 10%.</li><li>If the smallest jump is over 10%, you build 3 extra reps first. The exception is 1.25 kg a side, which is small enough to just take.</li><li>Joints on “Go easy” need two good sessions in a row, then the smallest jump.</li><li>In the first two weeks of comeback mode, two sets each.</li><li>If a flagged joint feels a bit off today, increases wait. If it’s sore, exercises that load it are held for the day.</li><li>Each grip keeps its own weights and targets.</li><li>Rate each set while you rest. Unrated sets count as 1 rep left.</li><li>A niggle holds the weight. Sharp pain ends that machine for the day.</li><li>After 2 weeks away you restart about 10% lighter, after 4 weeks about 20%.</li></ul><p class="sm dim">General training guidance, not medical advice. Version ${VER}.</p>`},
+  <h2>How the coaching works</h2><ul><li>Stay at a weight until every set reaches the top of your rep range with a rep to spare. The last set can be all-out.</li><li>If every set leaves 4 or more in the tank, you go up straight away, unless a joint is on “Go easy”.</li><li>Then add about 5%, or the smallest jump the machine allows. Published guidance from the American College of Sports Medicine is 2 to 10%.</li><li>If the smallest jump is over 10%, you build 3 extra reps first. The exception is 1.25 kg a side, which is small enough to just take.</li><li>Joints on “Go easy” need two good sessions in a row, then the smallest jump.</li><li>In the first two weeks of comeback mode, two sets each.</li><li>If a flagged joint feels a bit off today, increases wait. If it’s sore, exercises that load it are held for the day.</li><li>Each grip keeps its own weights and targets.</li><li>Rate each set while you rest. Unrated sets count as 1 rep left.</li><li>A niggle holds the weight. Sharp pain ends that machine for the day.</li><li>If a muscle hasn’t been trained for 2 weeks you restart about 10% lighter, after 4 weeks about 20%. Swapping between exercises for the same muscle doesn’t count as time away.</li></ul><p class="sm dim">General training guidance, not medical advice. Version ${VER}.</p>`},
 warm(){
   const p=prof(),L=p.limits,w=dayDoc().w||[],T=(k,n,d,x='')=>`<button class="tick" data-a="wt" data-v="${esc(k)}" aria-pressed="${w.includes(k)}"><i>${w.includes(k)?'✓':''}</i><span>${esc(n)}<small>${esc(d)}</small></span></button>${x}`;
   const js=Object.keys(JOINTS).filter(j=>L[j]&&L[j]!=='rest'),held=Object.keys(JOINTS).filter(j=>L[j]==='rest');
@@ -801,18 +804,19 @@ const todayList=()=>{const l=prof().list;if(l?.day!==today())return'';const ms=l
 function build(n){
   const ok=since(7),c={};for(const l of Object.values(D.logs))if(ok(l)&&D.machines[l.mid]){const g=D.machines[l.mid].group;c[g]=(c[g]||0)+work(l).length}
   const want={Back:10,Chest:10,Legs:10,Shoulders:6,Arms:6,Core:5},base={Back:0,Chest:.01,Legs:.02,Shoulders:.03,Arms:.04,Core:.05},OK2=x=>!/neck|gripper|smith|chest.back|abductor|adductor|abduction|adduction|carry|tibia|calf|twist/i.test(x),ms=machines().filter(m=>adv(m).dir!=='stop'&&!notYet(m.name)&&!todayLog(m.id)),used=new Set,out=[],cnt={};let miss=0;
+  const LN=limNow(),okL=l=>suit(l)<1.5&&OK2(l[0])&&!l[4].some(j=>LN[j]==='rest'||LN[j]==='today');
   const lastN=m=>{const l=logsOf(m.id).at(-1);return l?dayNo(l.day):0};
-  const score=g=>((c[g]||0)+(cnt[g]||0)*3)/want[g]+base[g]+((cnt[g]||0)>=(want[g]===10?2:1)?9:0);
-  while(out.length<n){const g=GROUPS.filter(g=>ms.some(m=>m.group===g&&!used.has(m.id))||LIB.some((l,i)=>l[2]===g&&suit(l)<1.5&&OK2(l[0])&&!used.has('l'+i))).sort((a,b)=>score(a)-score(b))[0];if(!g)break;
-    const mine=ms.filter(m=>m.group===g&&!used.has(m.id)).sort((a,b)=>lastN(a)-lastN(b))[0];
-    if(mine){used.add(mine.id);out.push({m:mine})}else{const own=new Set(machines().map(m=>m.muscles));const p=LIB.map((l,i)=>({l,i})).filter(({l,i})=>l[2]===g&&suit(l)<1.5&&!used.has('l'+i)&&!machines().some(m=>sameM(m.name,l[0]))&&OK2(l[0])).sort((a,b)=>suit(a.l)-suit(b.l)||!!b.l[10]?.hs-!!a.l[10]?.hs)[0];
+  const score=g=>((c[g]||0)+(cnt[g]||0)*3)/want[g]+base[g]+(g==='Shoulders'&&prof().limits.shoulder?.45:0)+((cnt[g]||0)>=(want[g]===10?2:1)?9:0);
+  while(out.length<n){const g=GROUPS.filter(g=>ms.some(m=>m.group===g&&!used.has(m.id))||LIB.some((l,i)=>l[2]===g&&okL(l)&&!used.has('l'+i))).sort((a,b)=>score(a)-score(b))[0];if(!g)break;
+    const mine=ms.filter(m=>m.group===g&&!used.has(m.id)).sort((a,b)=>logsOf(b.id).length-logsOf(a.id).length).slice(0,2).sort((a,b)=>lastN(a)-lastN(b))[0];
+    if(mine){used.add(mine.id);out.push({m:mine})}else{const own=new Set(machines().map(m=>m.muscles));const p=LIB.map((l,i)=>({l,i})).filter(({l,i})=>l[2]===g&&okL(l)&&!used.has('l'+i)&&!machines().some(m=>sameM(m.name,l[0]))).sort((a,b)=>suit(a.l)-suit(b.l)||!!b.l[10]?.hs-!!a.l[10]?.hs)[0];
       if(!p){cnt[g]=99;if(GROUPS.every(x=>cnt[x]>=99))break;if(++miss>12)break;continue}used.add('l'+p.i);out.push(p)}
     cnt[g]=(cnt[g]||0)+1}
   return out}
 const nextUp=id=>{const l=prof().list;if(l?.day!==today())return;return l.ids.filter(x=>x!==id).map(getM).filter(m=>m&&adv(m).dir!=='stop').find(m=>{const t=todayLog(m.id);return!t||work(t).length<m.sets})};
 const gapLine=ms=>{const ok=since(7),c={};for(const l of Object.values(D.logs))if(ok(l)&&D.machines[l.mid]){const g=D.machines[l.mid].group;c[g]=(c[g]||0)+work(l).length}const gs=[...new Set(ms.filter(m=>adv(m).dir!=='stop').map(m=>m.group))];if(gs.length<2||!Object.keys(c).length)return'';const lo=gs.sort((a,b)=>(c[a]||0)-(c[b]||0))[0];return`<p class="sm" style="margin-top:8px">Least trained this week: <b>${lo}</b>, ${c[lo]||0} set${c[lo]===1?'':'s'}.</p>`};
 /* movements worth leaving until a sore joint has been cleared */
-const NOTYET={shoulder:/shoulder press|overhead|super incline|pullover|jammer|high pull|combo incline/i,lowback:/twist|deadlift|back squat|barbell row|oblique|high pull|reverse hyper|squat lunge/i,neck:/neck|shrug/i};
+const NOTYET={shoulder:/shoulder press|overhead|super incline|pullover|jammer|high pull|combo incline/i,lowback:/twist|deadlift|back squat|barbell row|oblique|high pull|reverse hyper|squat lunge|back extension/i,neck:/neck|shrug/i};
 const notYet=(nm,L=prof().limits)=>Object.keys(NOTYET).find(j=>L[j]==='easy'&&NOTYET[j].test(nm));
 const suit=l=>{const L=prof().limits;return l[4].some(j=>L[j]==='rest')?2:notYet(l[0],L)?1.5:l[4].some(j=>L[j]==='easy')?1:0};
 const suitTag=l=>`<small style="flex:none">${!Object.keys(prof().limits).length?l[2]:`<span style="color:${{0:'#6fd48b',1:'var(--yel)',1.5:'var(--redink)',2:'var(--redink)'}[suit(l)]}">${{0:'Suits you',1:'With care',1.5:'Not yet',2:'On hold'}[suit(l)]}</span>`}</small>`;
@@ -847,21 +851,24 @@ function stats(){
   if(ds.length){const f=ds[0].n;let start=monday(f);if(f-start>=4)start+=7;const wNow=monday(T);o.pre=T<start;const idx=Math.max(0,Math.floor((wNow-start)/84));o.season=idx+1;const s0=start+idx*84;let pts=0;
     o.rounds=Array.from({length:12},(_,i)=>{const w=s0+i*7;if(w>T||o.pre)return{w,res:''};const q=inWeek(w),g=goalAt(w),now=w===wNow,prev=w-7>=start?inWeek(w-7).tot:1,back=q.n>0&&prev===0;const res=q.tot>=g?'W':q.tot?'D':now?'':'B',p=(res==='W'?2:res==='D'?1:0)+(back?1:0);pts+=p;return{w,...q,g,now,res,back,p}});
     o.pts=pts;o.round=o.pre?0:Math.min(12,Math.floor((wNow-s0)/7)+1);o.cur=o.pre?null:o.rounds[o.round-1];o.startIn=start-T;
-    let bestS=0;for(let k=0;k<idx;k++){let q=0;for(let i=0;i<12;i++){const w=start+k*84+i*7,x=inWeek(w),pv=w-7>=start?inWeek(w-7).tot:1;q+=(x.tot>=goalAt(w)?2:x.tot?1:0)+(x.n>0&&pv===0?1:0)}bestS=Math.max(bestS,q)}o.bestSeason=bestS}
+    let bestS=0;for(let k=0;k<idx;k++){let q=0;for(let i=0;i<12;i++){const w=start+k*84+i*7,x=inWeek(w),pv=w-7>=start?inWeek(w-7).tot:1;q+=(x.tot>=goalAt(w)?2:x.tot?1:0)+(x.n>0&&pv===0?1:0)}bestS=Math.max(bestS,q);o.lastSeason=q}o.bestSeason=bestS}
   /* honours: [id, name, what, now, target, date it was reached] */
   const reach=(f,t)=>{let a=0;for(const d of ds){a+=f(d);if(a>=t)return d.day}return''},firstDay=f=>ds.find(f)?.day||'';
   const ck=ds.filter(d=>Object.keys(D.days[d.day]?.j||{}).length),clean=ck.length,bc=ck[4]?.day||'';
   let hat='',maxWk=0,util='',maxG=0,backD='';const wk={};ds.forEach((d,i)=>{const w=monday(d.n),q=wk[w]??={n:0,g:new Set};q.n++;d.groups.forEach(g=>q.g.add(g));maxWk=Math.max(maxWk,q.n);maxG=Math.max(maxG,q.g.size);if(q.n>=3&&!hat)hat=d.day;if(q.g.size>=4&&!util)util=d.day;if(i&&d.n-ds[i-1].n>=10&&!backD)backD=d.day});
+  const goals=[];for(const id in cnt){const m=rawM(id);if(!m.goal||m.type==='assist')continue;const h=ix().by[id].find(l=>work(l).length&&topKg(m,l)>=m.goal);if(h)goals.push(h.day)}
+  let streak=0,streakDay='',finDay='';if(ds.length&&!o.pre){const f=ds[0].n;let st0=monday(f);if(f-st0>=4)st0+=7;let run=0,pt=0;for(let w=st0,i=0;w<=T;w+=7,i++){if(i%12===0)pt=0;const q=inWeek(w),pv=i?inWeek(w-7).tot:1,win=q.tot>=goalAt(w),lastD=ds.filter(d=>d.n>=w&&d.n<w+7).at(-1)?.day||'';run=win?run+1:w+7>T?run:0;streak=Math.max(streak,run);if(run===4&&!streakDay)streakDay=lastD;pt+=(win?2:q.tot?1:0)+(q.n>0&&pv===0?1:0);if(pt>=18&&!finDay)finDay=lastD}}
   const mv=Math.max(0,...ds.map(d=>d.vol)),n=ds.length,H=(id,name,what,now,to,day,unit='')=>({id,name,what,now:Math.min(now,to),to,day:now>=to?day:'',unit});
   o.H=[H('debut','Debut','Log your first session',n,1,ds[0]?.day),H('hat','Hat-trick','Three sessions in one week',maxWk,3,hat,'sessions'),H('pb1','On the board','Your first personal best',o.pbs,1,reach(d=>d.pbs,1)),
     H('check','Straight talker','Check in on your joints on five training days',clean,5,bc,'check-ins'),H('fifty','Half-century','50 working sets',o.sets,50,reach(d=>d.sets,50),'sets'),H('tonne','Tonne up','Lift 1,000 kg in a session',mv,1000,firstDay(d=>d.vol>=1000),'kg'),
     H('smart','Smart call','Stop an exercise when it hurts',o.smart?1:0,1,o.smart),H('back','Bounce back','Return after 10 or more days away',backD?1:0,1,backD),H('util','Utility player','Train four muscle groups in a week',maxG,4,util,'groups'),
     H('mate','Good mates','Eight sessions with one exercise',Math.max(0,...Object.values(cnt)),8,o.mate,'sessions'),H('hund','Century','100 working sets',o.sets,100,reach(d=>d.sets,100),'sets'),H('pb10','Point scorer','10 personal bests',o.pbs,10,reach(d=>d.pbs,10),'bests'),
     H('g25','25 games','25 sessions',n,25,ds[24]?.day,'sessions'),H('t5','Heavy pack','Lift 5,000 kg in a session',mv,5000,firstDay(d=>d.vol>=5000),'kg'),H('t100','100 tonnes','Lift 100,000 kg in total',o.vol,100000,reach(d=>d.vol,100000),'kg'),
-    H('s500','500 sets','500 working sets',o.sets,500,reach(d=>d.sets,500),'sets'),H('g50','50 games','50 sessions',n,50,ds[49]?.day,'sessions'),H('g100','100-game player','100 sessions',n,100,ds[99]?.day,'sessions')];
+    H('s500','500 sets','500 working sets',o.sets,500,reach(d=>d.sets,500),'sets'),H('g50','50 games','50 sessions',n,50,ds[49]?.day,'sessions'),H('g100','100-game player','100 sessions',n,100,ds[99]?.day,'sessions'),H('goal','Goal kicker','Reach a goal weight you set',goals.length?1:0,1,goals.sort()[0]||''),H('four','Four on the trot','Win four rounds in a row',streak,4,streakDay,'rounds'),H('fin','Finals footy','18 points in a season',Math.max(o.pts||0,o.bestSeason||0),18,finDay,'points'),
+    H('up25','Quarter stronger','25% stronger than day one, on average',Math.max(0,Math.round((o.up||0)*100)),25,n?ds.at(-1).day:'','%'),H('pb50','Leading scorer','50 personal bests',o.pbs,50,reach(d=>d.pbs,50),'bests'),H('s1000','1,000 sets','1,000 working sets',o.sets,1000,reach(d=>d.sets,1000),'sets'),H('t500','500 tonnes','Lift 500,000 kg in total',o.vol,500000,reach(d=>d.vol,500000),'kg'),H('g200','200-game legend','200 sessions',n,200,ds[199]?.day,'sessions')];
   return ST=o}
 const got=()=>stats().H.filter(h=>h.now>=h.to),nextHon=k=>stats().H.filter(h=>h.now<h.to&&h.to>1).sort((a,b)=>b.now/b.to-a.now/a.to).slice(0,k);
-const left=h=>`${Math.ceil(h.to-h.now).toLocaleString('en-AU')} ${h.to-h.now<=1?h.unit.replace(/s$/,''):h.unit} to go`;
+const left=h=>`${Math.ceil(h.to-h.now).toLocaleString('en-AU')} ${h.to-h.now<=1?h.unit.replace(/s$/,''):h.unit} to go`.replace(' %','%');
 const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 /* one line, chosen by what matters most right now; never pushes through pain */
 function pep(){
@@ -876,6 +883,7 @@ function pep(){
   if(s.cur?.res==='W')return`Round ${s.round} is won. Anything more is a bonus, and rest is training too.`;
     return s.up>.02?`You’re ${Math.round(s.up*100)}% stronger than your first sessions.`:'Every set is a brick. Pick one to start.'}
 const roundup=()=>{const s=stats(),w=monday(dayNo(today()));if(prof().ru===w||!s.days.length||s.pre)return'';const d=s.days.filter(x=>x.n>=w-7&&x.n<w);if(!d.length)return'';const sets=d.reduce((a,x)=>a+x.sets,0),pbs=d.reduce((a,x)=>a+x.pbs,0),v=d.reduce((a,x)=>a+x.vol,0),r=s.round>1?s.rounds[s.round-2]:null,best=d.slice().sort((a,b)=>b.pbs-a.pbs||b.vol-a.vol)[0];
+  if(s.round===1&&s.season>1)return`<section class="target" style="margin-top:0;text-align:center">${medal(1).replace('<svg','<svg style="width:76px"')}<h2 style="margin:6px 0">Season ${s.season-1} is done</h2><p>${plural(s.lastSeason,'point')}${s.lastSeason>=s.bestSeason?', your best yet':`. Your best is ${s.bestSeason}`}. ${s.up>.02?`You’re ${Math.round(s.up*100)}% stronger than day one.`:''}</p><button data-a="ru">Kick off Season ${s.season}</button></section>`;
   return`<section class="target" style="margin-top:0"><h3>${r?`Round ${s.round-1}: ${r.res==='W'?'you won it':r.res==='D'?'a draw':'done'}`:'Last week'}</h3><p style="margin:8px 0">${plural(d.length,'session')}, ${plural(sets,'set')}, ${Math.round(v).toLocaleString('en-AU')} kg${pbs?` and ${plural(pbs,'new best')}`:''}. ${d.length>1?`Pick of the week was ${new Date(best.day+'T12:00').toLocaleDateString('en-AU',{weekday:'long'})}.`:'Showing up is the hard part, and you did.'}</p><button data-a="ru">On to ${s.round?`Round ${s.round}`:'this week'}</button></section>`};
 const VER=5,NEWS=['Type the machine you’re on and tap it. All 93 Hammer Strength machines are in.','Your training is now a season: weekly rounds, honours and your team.','Set a goal weight on any exercise and see when you’re likely to reach it.','“Pick for me” builds a session around your joints, and “Not feeling it?” gives you just one.','Add your reason, with a photo, under Progress, Season and honours.'];
 const seenVer=()=>{try{return+localStorage.getItem('swole-ver')||0}catch{return VER}};

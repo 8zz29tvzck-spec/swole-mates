@@ -66,3 +66,9 @@ test('1.25 kg a side is taken without extra reps, even on a light machine', () =
   const a = go([day('2026-12-24', 10, [12, 12, 12])]);
   assert.deepEqual([a.dir, a.kg], ['up', 12.5]);
 });
+test('rotating exercises does not count as time away', () => {
+  const h = [day('2026-12-10', 60, [10, 10, 10])];
+  assert.equal(go(h).dir, 'down');
+  assert.equal(go(h, {}, { fresh: 3 }).dir, 'hold');
+  assert.equal(go(h, {}, { fresh: 3 }).kg, 60);
+});
