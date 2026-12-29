@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-title" content="Swole mates"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#141515"><meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<script>window.SOLO=true;window.BUILD="20261230-9a51ef64"</script>
+<script>window.SOLO=true;window.BUILD="20261230-8030e627"</script>
 <title>Swole mates</title>
 <meta name="claude:search" content="A personal gym tracker and strength training log. Photograph a machine and its label, or pick a machine, dumbbell, barbell or bodyweight exercise. It explains technique and shows on a muscle map how each hand grip changes the muscles worked. Log sets, run a rest timer and get told when to add weight. Dark, compact phone app with coloured weight plates. Also known as a workout logger or progressive overload app.">
 <style>
@@ -238,6 +238,7 @@ const LIB=[
 ['Glute drive machine','plate','Legs','Glutes, hamstrings',['hip','knee','lowback'],5,['Belt or pad across your hips, not your stomach.','Feet flat, about hip width.'],['Tuck your chin and ribs down.','Push your hips up until your body is flat.','Pause, then lower for 2 seconds.'],['Arching your back at the top'],{lowback:'Finish with your glutes, ribs down. If you feel it in your back, go lighter.',knee:'Keep shins roughly upright at the top.'},{map:{glutes:3,hams:2,quads:1}}],
 ['Seated calf raise','plate','Legs','Calves',['ankle','knee'],5,['Pad just above your knees.','Balls of your feet on the step.'],['Lower your heels for a stretch.','Rise as high as you can.','Pause, then lower slowly.'],['Bouncing'],{knee:'The pad rests near your knees. Skip it if that’s uncomfortable.'},{map:{calves:3},sides:1}],
 ['Biceps curl machine','stack','Arms','Biceps',['elbow','wrist'],2.5,['Line your elbows up with the pivot.','Upper arms flat on the pad.'],['Curl up without lifting your elbows.','Squeeze.','Lower for 2 to 3 seconds.'],['Dropping the last part of the rep'],{},{ids:['under','neutral']}],
+['Triceps press machine','stack','Arms','Triceps, lower chest, front shoulders',['shoulder','elbow'],5,['Sit right back against the angled pad.','Seat height so the handles start beside your lower ribs, elbows no higher than your chest.','Hands on the handles at your sides. Push the pin right in.'],['Shoulders down, away from your ears.','Push the handles down until your arms are nearly straight.','Pause, then let them rise for 2 to 3 seconds.'],['Shrugging as you push','Letting the handles pull your elbows up high','Leaning forward to use your body weight'],{shoulder:'The top of the movement stretches the front of the shoulder. Raise the seat, start lower down and keep the range short. If it still nags, use the triceps pushdown.'},{map:{triceps:3,chest:1,fdelt:1},demo:'dipback',nick:'Press Gang',fam:'',al:'tricep press triceps press seated dip triceps dip life fitness'}],
 ['Triceps pushdown','cable','Arms','Triceps',['elbow'],2.5,['Set the pulley high.','Stand close, elbows by your sides.'],['Press down until your arms are straight.','Pause.','Return until your forearms are level.'],['Elbows drifting forward'],{shoulder:'Keep elbows pinned to your sides so your shoulders stay quiet.'}],
 ['Ab crunch machine','stack','Core','Abs',['lowback','neck'],5,['Pads against your upper chest or shoulders.','Feet secure.'],['Breathe out and curl your ribs towards your hips.','Pause.','Return for 2 seconds.'],['Pulling with your arms','Hinging at the hips'],{lowback:'Repeated bending under load can stir up a stiff back. Try a dead bug or plank instead.'},{map:{abs:3}}],
 ['Dumbbell bench press','dumbbell','Chest','Chest, triceps, front shoulders',['shoulder','elbow','wrist'],2.5,['Sit with the dumbbells on your thighs, then lie back with them.','Feet flat, shoulder blades pulled back.'],['Start with the dumbbells over your chest.','Lower for 2 seconds until your elbows are level with the bench.','Press up as you breathe out.'],['Dropping the dumbbells wide at the end','Bouncing at the bottom'],{shoulder:'Turn your palms to face each other and keep elbows close. Pressing from the floor limits the range if the bottom hurts.'},{ids:['mid','neutral']}],
@@ -420,7 +421,7 @@ P|Pullover|pullover|8.2|lat pullover
 P|Iso-Lateral Shoulder Press|ohp|4.5|overhead press military press
 P|Lateral Raise|lateral|0.5|side raise
 P|Seated/Standing Shrug|shrug|11|shrugs traps
-P|Seated Dip|dip|1.8|dips triceps dip
+P|Seated Dip|dip|1.8|dips triceps dip triceps press tricep press
 P|Seated Biceps|bicep|1.8|bicep curl biceps curl preacher
 P|Gripper|grip|6.3|grip forearm
 P|4-Way Neck|neck|0.9|neck
@@ -537,6 +538,7 @@ MV.shrugsit={front:1,sit:1,y:12,w:[[24,86],[24,77]],load:'end',sh:9,back:box(74,
 MV.flysit={front:1,sit:1,y:12,w:[[66,36],[7,46]],load:'grip',back:box(76,18,48,72)};
 MV.rearsit={front:1,sit:1,y:12,w:[[9,44],[67,34]],load:'grip'};
 MV.dip={s:[78,58],p:[78,100],w:[[86,80],[88,106]],a:[112,138],arm:1,leg:-1,bg:box(58,106,42,8)+box(76,112,6,28)+box(94,50,8,36),ov:box(92,89,20,8),load:'grip',lev:[172,66]};
+MV.dipback={s:[70,60],p:[82,100],w:[[86,82],[90,108]],a:[118,138],arm:1,leg:-1,bg:box(64,106,42,8)+box(82,112,6,28)+box(55,46,8,62,-17),load:'grip'};
 MV.crunchseat={s:[[74,58],[94,70]],p:[80,100],w:[[62,34],[96,44]],a:[108,134],arm:-1,leg:-1,bg:t=>seat+box(mv2(57,76,t),mv2(44,54,t),8,34,mv2(-6,26,t)),ov:t=>`<circle cx="118" cy="126" r="7" fill="#6b7170"/>`,load:'grip'};
 MV.crunchlie={s:[[56,94],[66,78]],p:[96,104],w:[[40,76],[58,58]],a:[132,136],arm:1,leg:-1,head:[[38,90],[54,64]],bg:t=>box(86,112,42,8,20)+box(96,118,6,22)+box(mv2(38,46,t),mv2(102,92,t),44,8,mv2(12,36,t))+box(52,116,6,24),load:'grip'};
 MV.hack={s:[[62,42],[84,69]],p:[[90,76],[112,102]],w:[[80,30],[102,57]],a:[140,126],arm:1,leg:-1,bg:t=>L0([[26,30],[106,126]],5)+box(mv2(60,82,t),mv2(41,67,t),10,52,-40)+box(128,130,34,7,-24),load:'sled'};
@@ -1029,7 +1031,7 @@ const HAY=LIB.map(l=>plain([l[0].replace('Hammer Strength ',''),l[2],l[3],l[10]?
 const STOP=new Set('im i m on the a an using use at this that machine hammer strength my now doing going to do is it one s'.split(' '));
 const near=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(a.length<b.length)j++;else if(a[i+1]===b[j]&&a[i]===b[j+1]){i+=2;j+=2}else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1};
 function find(q){const w=plain(q).split(' ').filter(x=>x&&!STOP.has(x));if(!w.length)return[];
-  const sc=(hay,nm)=>{const H=' '+hay,N=' '+nm;let n=0;for(const x of w){if(N.includes(' '+x))n+=3;else if(H.includes(' '+x))n+=2;else if(x.length>3&&(H.includes(' '+x.slice(0,-1))||H.split(' ').some(y=>y.length>3&&near(x,y))))n+=1;else return 0}if(N.includes(' '+w.join(' ')))n+=4;return n-nm.length/200};
+  const sc=(hay,nm)=>{const H=' '+hay,N=' '+nm;let n=0;for(const x of w){if(N.includes(' '+x))n+=3;else if(H.includes(' '+x))n+=2;else if(x.length>3&&(H.includes(' '+x.slice(0,-1))||H.split(' ').some(y=>y.length>3&&near(x,y))))n+=1;else return 0}if(N.includes(' '+w.join(' ')))n+=4;else if(w.length>1&&H.includes(' '+w.join(' ')))n+=3;return n-nm.length/200};
   const mine=machines().map(m=>({m,s:sc(plain([m.name,m.nick,m.muscles,m.group].join(' ')),plain(m.name+' '+m.nick))+.5})).filter(x=>x.s>=1);
   const ms=machines(),lib=LIB.map((l,i)=>({l,i,r:sc(HAY[i],plain(l[0]))})).filter(x=>x.r>0).map(({l,i,r})=>({l,i,s:r-suit(l)*.3+(l[10]?.hs?.8:0)+(w.length===1&&l[2].toLowerCase().startsWith(w[0])?5:0)-(w.includes('back')&&w.length===1&&l[2]!=='Back'?4:0)})).filter(x=>x.s>=.5&&!ms.some(m=>sameM(m.name,x.l[0])));
   return[...mine.sort((a,b)=>b.s-a.s).slice(0,4),...lib.sort((a,b)=>b.s-a.s)].slice(0,8)}
